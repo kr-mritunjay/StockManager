@@ -1,0 +1,180 @@
+<div class="oj-hybrid-padding">
+  <h1 style="color: #333; margin-bottom: 20px;">Customers Information</h1>
+  <div style="margin-bottom: 30px;">
+    <p style="color: #666; margin-bottom: 25px; font-size: 16px;">
+      Page to manage Customers' information
+    </p>
+    <!-- Button Toolbar -->
+    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px;">
+      <!-- Add Customer -->
+      <button data-bind="click: addCustomers"
+        style="background: linear-gradient(135deg, #28a745, #20c997); color:white; border:none; padding:12px 24px; border-radius:8px; font-size:14px;">
+        ➕ Add Customer
+      </button>
+      <!-- Delete All -->
+      <!-- <button data-bind="click: deleteCustomers"
+        style="background: linear-gradient(135deg, #dc3545, #e74c3c); color:white; border:none; padding:12px 24px; border-radius:8px; font-size:14px;">
+        🗑️ Delete All
+      </button> -->
+      <!-- List Customers -->
+      <button data-bind="click: listCustomers"
+        style="background: linear-gradient(135deg, #007bff, #0056b3); color:white; border:none; padding:12px 24px; border-radius:8px; font-size:14px;">
+        📋 List Customers
+      </button>
+    </div>
+  </div>
+  <!-- Error Message -->
+  <div data-bind="visible: errorMessage().length > 0"
+       style="background: #f8d7da; color:#721c24; padding:12px 20px; border-radius:6px; margin-bottom:20px;">
+    <span data-bind="text: errorMessage"></span>
+    <button data-bind="click: clearError"
+            style="float:right; background:none; border:none; color:#721c24; cursor:pointer; font-size:16px;">
+      ✕
+    </button>
+  </div>
+  <!-- Loading Indicator -->
+  <div data-bind="visible: isLoading"
+       style="text-align:center; padding: 20px; color: #6c757d;">
+    <div style="font-size:24px; margin-bottom:10px;">⏳</div>
+    <p>Loading customers...</p>
+  </div>
+
+  <!-- Customer Table -->
+  <div data-bind="visible: customerList().length > 0"
+    style="background:white; border-radius:12px; box-shadow:0 4px 6px rgba(0,0,0,0.1); overflow:hidden; border:1px solid #e9ecef;">
+    <div style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px;">
+      <h2 style="margin:0; color:#495057; font-size:18px;">📊 Customer List</h2>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <thead>
+          <tr style="background: linear-gradient(135deg, #495057, #6c757d); color:white;">
+            <th style="padding: 15px 20px;">ID</th>
+            <th style="padding: 15px 20px;">First Name</th>
+            <th style="padding: 15px 20px;">Last Name</th>
+            <th style="padding: 15px 20px;">Email</th>
+            <th style="padding: 15px 20px;">City</th>
+            <th style="padding: 15px 20px;">Phone</th>
+            <th style="padding: 15px 20px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody data-bind="foreach: customerList">
+          <tr>
+            <td data-bind="text: id" style="padding:15px 20px;"></td>
+            <td data-bind="text: first_name" style="padding:15px 20px;"></td>
+            <td data-bind="text: last_name" style="padding:15px 20px;"></td>
+            <td data-bind="text: email" style="padding:15px 20px;"></td>
+            <td data-bind="text: city" style="padding:15px 20px;"></td>
+            <td data-bind="text: phone" style="padding:15px 20px;"></td>
+            <td style="padding:15px 20px; text-align:center;">
+              <button data-bind="click: $parent.updateCustomer"
+                style="background: linear-gradient(135deg, #ffc107, #ffb300); color:#333; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
+                ✏️
+              </button>
+              <button data-bind="click: $parent.deleteCustomer"
+                style="background: linear-gradient(135deg, #dc3545, #c82333); color:white; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
+                🗑️
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div data-bind="visible: customerList().length === 0 && !isLoading() && !errorMessage()" 
+       style="padding: 40px; text-align: center; color: #6c757d;">
+    <div style="font-size: 48px; margin-bottom: 16px;">👥</div>
+    <h3>No customers found</h3>
+    <p>Click "List Customers" to load customer data</p>
+  </div>
+
+  <!-- Add Customer Modal -->
+  <div data-bind="visible: showAddModal"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:500px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,0.3); position:relative;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h3 style="margin:0;">➕ Add Customer</h3>
+        <button data-bind="click: closeAddCustomerModal" style="background:none; border:none; font-size:24px; cursor:pointer;">✕</button>
+      </div>
+      <form data-bind="submit: submitAddCustomer">
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <input data-bind="value: addForm.id" type="text" required placeholder="Customer ID *" style="flex:1; padding:10px;">
+          <input data-bind="value: addForm.firstName" type="text" required placeholder="First Name *" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: addForm.lastName" type="text" required placeholder="Last Name *" style="flex:1; padding:10px;">
+          <input data-bind="value: addForm.email" type="email" required placeholder="Email *" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: addForm.city" type="text" placeholder="City" style="flex:1; padding:10px;">
+          <input data-bind="value: addForm.phone" type="text" placeholder="Phone" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
+          <button type="button" data-bind="click: closeAddCustomerModal"
+            style="background:grey; color:white; border:none; border-radius:6px; padding:8px 20px; font-weight:600;">Cancel</button>
+          <button type="submit"
+            style="background: #28a745; color:white; border:none; border-radius:6px; padding:8px 20px; font-weight:600;">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Update Customer Modal -->
+  <div data-bind="visible: showUpdateModal"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:500px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,0.3); position:relative;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h3 style="margin:0;">✏️ Update Customer</h3>
+        <button data-bind="click: cancelEdit" style="background:none; border:none; font-size:24px; cursor:pointer;">✕</button>
+      </div>
+      <form data-bind="submit: function(){ saveCustomerUpdate(); return false; }">
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <input data-bind="value: editForm.firstName" type="text" required placeholder="First Name *" style="flex:1; padding:10px;">
+          <input data-bind="value: editForm.lastName" type="text" required placeholder="Last Name *" style="flex:1; padding:10px;">
+        </div>
+        <div style="margin-top:10px;">
+          <input data-bind="value: editForm.email" type="email" required placeholder="Email *" style="width:100%; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: editForm.city" type="text" placeholder="City" style="flex:1; padding:10px;">
+          <input data-bind="value: editForm.phone" type="text" placeholder="Phone" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
+          <button type="button" data-bind="click: cancelEdit"
+            style="background:grey; color:white; border:none; border-radius:6px; padding:8px 20px; font-weight:600;">Cancel</button>
+          <button type="submit" data-bind="enable: !isLoading()"
+            style="background: #28a745; color:white; border:none; border-radius:6px; padding:8px 20px; font-weight:600;">
+            <span data-bind="visible: !isLoading()">Save</span>
+            <span data-bind="visible: isLoading()">Saving...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div data-bind="visible: showDeleteConfirm"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:400px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,0.3); position:relative; text-align:center;">
+      <div style="font-size: 48px; margin-bottom: 20px;">🗑️</div>
+      <h2 style="color:#dc3545;">Delete Customer</h2>
+      <p>
+        Are you sure you want to delete
+        <strong data-bind="text: deletingCustomer() ? deletingCustomer().first_name + ' ' + deletingCustomer().last_name : ''"></strong>?
+        <br><br>
+        <span style="color:#dc3545; font-weight:600;">This action cannot be undone.</span>
+      </p>
+      <div style="display:flex; justify-content:center; gap:15px;">
+        <button data-bind="click: cancelDelete"
+          style="background:grey; color:white; border:none; border-radius:6px; padding:10px 20px; font-weight:600;">Cancel</button>
+        <button data-bind="click: confirmDeleteCustomer, enable: !isLoading()"
+          style="background: #dc3545; color:white; border:none; border-radius:6px; padding:10px 20px; font-weight:600;">
+          <span data-bind="visible: !isLoading()">Delete</span>
+          <span data-bind="visible: isLoading()">Deleting...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

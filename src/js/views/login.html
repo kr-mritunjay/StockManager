@@ -1,0 +1,68 @@
+<div style="display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <div style="background: white; 
+              padding: 40px; 
+              border-radius: 12px; 
+              box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+              min-width: 300px;">
+    
+    <h2 style="text-align: center; 
+               color: #333; 
+               margin-bottom: 30px; 
+               font-weight: 600;">
+      Login
+    </h2>
+    
+    <div style="margin-bottom: 20px;">
+      <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 500;">
+        Username
+      </label>
+      <input type="text"
+             data-bind="value: username"
+             style="width: 100%; padding: 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 16px; transition: border-color 0.3s ease; box-sizing: border-box;"
+             onfocus="this.style.borderColor='#667eea'; this.style.outline='none'"
+             onblur="this.style.borderColor='#e1e5e9'"
+             placeholder="Enter your username">
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+      <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 500;">
+        Password
+      </label>
+      <input type="password"
+             data-bind="value: password"
+             style="width: 100%; padding: 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 16px; transition: border-color 0.3s ease; box-sizing: border-box;"
+             onfocus="this.style.borderColor='#667eea'; this.style.outline='none'"
+             onblur="this.style.borderColor='#e1e5e9'"
+             placeholder="Enter your password">
+    </div>
+    
+    <!-- Role Dropdown -->
+    <div style="margin-bottom: 30px;">
+      <label style="display: block; margin-bottom: 8px; color: #555; font-weight: 500;">
+        Role
+      </label>
+      <select data-bind="value: role"
+              style="width: 100%; padding: 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 16px; transition: border-color 0.3s ease; box-sizing: border-box;">
+        <option value="Admin">Admin</option>
+        <option value="Customer">Customer</option>
+      </select>
+    </div>
+    
+    <button type="button"
+            style="width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);"
+            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(102, 126, 234, 0.5)'"
+            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(102, 126, 234, 0.4)'"
+            data-bind="click: login">
+      Log In
+    </button>
+    
+    <!-- Login message -->
+    <div style="margin-top:20px; text-align:center; color:#e53935; font-weight:500;" data-bind="text: loginMessage"></div>
+  </div>
+</div>

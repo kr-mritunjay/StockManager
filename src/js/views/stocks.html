@@ -1,0 +1,200 @@
+<div class="oj-hybrid-padding">
+  <h1 style="color: #333; margin-bottom: 20px;">Stocks Information</h1>
+  <div style="margin-bottom: 30px;">
+    <p style="color: #666; margin-bottom: 25px; font-size: 16px;">
+      Page to manage Stocks information
+    </p>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px;">
+      <button data-bind="click: addStock"
+        style="background: linear-gradient(135deg, #28a745, #20c997); color:white; border:none; padding:12px 24px; border-radius:8px; font-size:14px;">
+        ➕ Add Stock
+      </button>
+      <button data-bind="click: listStocks"
+        style="background: linear-gradient(135deg, #007bff, #0056b3); color:white; border:none; padding:12px 24px; border-radius:8px; font-size:14px;">
+        📋 List Stocks
+      </button>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <!-- <div data-bind="visible: stockList().length > 0" style="margin-bottom:32px;">
+    <div style="background:white; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.08); padding:18px 12px; max-width:950px;">
+      <h2 style="margin:0 0 10px 0; color:#495057; font-size:18px;">
+        📈 Stock Price vs. Listing Price
+      </h2>
+      <!-- <oj-chart type="bar"
+        orientation="vertical"
+        stack="off"
+        data="[[chartSeries]]"
+        groups="[[chartGroups]]"
+        animation-on-display="auto"
+        animation-on-data-change="auto"
+        style="width:90vw;max-width:900px;height:330px;">
+        <oj-chart-title text="Market Price vs. Listed Price by Stock"></oj-chart-title>
+        <oj-chart-x-axis>
+          <oj-chart-axis-title text="Stocks"></oj-chart-axis-title>
+        </oj-chart-x-axis>
+        <oj-chart-y-axis>
+          <oj-chart-axis-title text="Price"></oj-chart-axis-title>
+        </oj-chart-y-axis>
+      </oj-chart> -->
+    <!-- </div>
+  </div> -->
+
+  <div data-bind="visible: errorMessage().length > 0"
+       style="background: #f8d7da; color:#721c24; padding:12px 20px; border-radius:6px; margin-bottom:20px;">
+    <span data-bind="text: errorMessage"></span>
+    <button data-bind="click: clearError"
+            style="float:right; background:none; border:none; color:#721c24; cursor:pointer; font-size:16px;">
+      ✕
+    </button>
+  </div>
+  <div data-bind="visible: isLoading"
+       style="text-align:center; padding: 20px; color: #6c757d;">
+    <div style="font-size:24px; margin-bottom:10px;">⏳</div>
+    <p>Loading stocks...</p>
+  </div>
+
+  <!-- Table -->
+  <div data-bind="visible: stockList().length > 0"
+    style="background:white; border-radius:12px; box-shadow:0 4px 6px rgba(0,0,0,0.1); overflow:hidden; border:1px solid #e9ecef;">
+    <div style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px;">
+      <h2 style="margin:0; color:#495057; font-size:18px;">📊 Stocks List</h2>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <thead>
+          <tr style="background: linear-gradient(135deg, #495057, #6c757d); color:white;">
+            <th style="padding: 15px 20px;">ID</th>
+            <th style="padding: 15px 20px;">Name</th>
+            <th style="padding: 15px 20px;">Price</th>
+            <th style="padding: 15px 20px;">Volume</th>
+            <th style="padding: 15px 20px;">Listing Price</th>
+            <th style="padding: 15px 20px;">Listed Date</th>
+            <th style="padding: 15px 20px;">Exchange</th>
+            <th style="padding: 15px 20px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody data-bind="foreach: stockList">
+          <tr>
+            <td data-bind="text: id" style="padding:15px 20px;"></td>
+            <td data-bind="text: name" style="padding:15px 20px;"></td>
+            <td data-bind="text: price" style="padding:15px 20px;"></td>
+            <td data-bind="text: volume" style="padding:15px 20px;"></td>
+            <td data-bind="text: listingPrice" style="padding:15px 20px;"></td>
+            <td data-bind="text: listedDate" style="padding:15px 20px;"></td>
+            <td data-bind="text: listedExchange" style="padding:15px 20px;"></td>
+            <td style="padding:15px 20px; text-align:center;">
+              <button data-bind="click: $parent.updateStock"
+                style="background: linear-gradient(135deg, #ffc107, #ffb300); color:#333; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
+                ✏️
+              </button>
+              <button data-bind="click: $parent.deleteStock"
+                style="background: linear-gradient(135deg, #dc3545, #c82333); color:white; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
+                🗑️
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div data-bind="visible: stockList().length === 0 && !isLoading() && !errorMessage()" 
+       style="padding: 40px; text-align: center; color: #6c757d;">
+    <div style="font-size: 48px; margin-bottom: 16px;">📈</div>
+    <h3>No stocks found</h3>
+    <p>Click "List Stocks" to load stock data</p>
+  </div>
+
+  <!-- Add Stock Modal -->
+  <div data-bind="visible: showAddModal"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:500px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,0.3); position:relative;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h3 style="margin:0;">➕ Add Stock</h3>
+        <button data-bind="click: closeAddStockModal" style="background:none; border:none; font-size:24px; cursor:pointer;">✕</button>
+      </div>
+      <form data-bind="submit: submitAddStock">
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <input data-bind="value: addForm.id" type="text" required placeholder="Stock ID *" style="flex:1; padding:10px;">
+          <input data-bind="value: addForm.name" type="text" required placeholder="Name *" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: addForm.price" type="number" required placeholder="Price *" style="flex:1; padding:10px;">
+          <input data-bind="value: addForm.volume" type="number" required placeholder="Volume *" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: addForm.listingPrice" type="number" placeholder="Listing Price" style="flex:1; padding:10px;">
+          <input data-bind="value: addForm.listedDate" type="date" placeholder="Listed Date" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: addForm.listedExchange" type="text" placeholder="Exchange" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
+          <button type="button" data-bind="click: closeAddStockModal"
+            style="background:grey; color:white; border:none; border-radius:6px; padding:8px 20px; font-weight:600;">Cancel</button>
+          <button type="submit"
+            style="background: #28a745; color:white; border:none; border-radius:6px; padding:8px 20px; font-weight:600;">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Update Stock Modal -->
+  <div data-bind="visible: showUpdateModal"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:500px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,0.3); position:relative;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h3 style="margin:0;">✏️ Update Stock</h3>
+        <button data-bind="click: cancelEdit" style="background:none; border:none; font-size:24px; cursor:pointer;">✕</button>
+      </div>
+      <form data-bind="submit: function(){ saveStockUpdate(); return false; }">
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <input data-bind="value: editForm.name" type="text" required placeholder="Name *" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: editForm.price" type="number" required placeholder="Price *" style="flex:1; padding:10px;">
+          <input data-bind="value: editForm.volume" type="number" required placeholder="Volume *" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: editForm.listingPrice" type="number" placeholder="Listing Price" style="flex:1; padding:10px;">
+          <input data-bind="value: editForm.listedDate" type="date" placeholder="Listed Date" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+          <input data-bind="value: editForm.listedExchange" type="text" placeholder="Exchange" style="flex:1; padding:10px;">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px;">
+          <button type="button" data-bind="click: cancelEdit"
+            style="background:grey; color:white; border:none; border-radius:6px; padding:8px 20px; font-weight:600;">Cancel</button>
+          <button type="submit" data-bind="enable: !isLoading()"
+            style="background: #28a745; color:white; border:none; border-radius:6px; padding:8px 20px; font-weight:600;">
+            <span data-bind="visible: !isLoading()">Save</span>
+            <span data-bind="visible: isLoading()">Saving...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Delete Confirmation Modal -->
+  <div data-bind="visible: showDeleteConfirm"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:400px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,0.3); position:relative; text-align:center;">
+      <div style="font-size: 48px; margin-bottom: 20px;">🗑️</div>
+      <h2 style="color:#dc3545;">Delete Stock</h2>
+      <p>
+        Are you sure you want to delete
+        <strong data-bind="text: deletingStock() ? deletingStock().name : ''"></strong>?
+        <br><br>
+        <span style="color:#dc3545; font-weight:600;">This action cannot be undone.</span>
+      </p>
+      <div style="display:flex; justify-content:center; gap:15px;">
+        <button data-bind="click: cancelDelete"
+          style="background:grey; color:white; border:none; border-radius:6px; padding:10px 20px; font-weight:600;">Cancel</button>
+        <button data-bind="click: confirmDeleteStock, enable: !isLoading()"
+          style="background: #dc3545; color:white; border:none; border-radius:6px; padding:10px 20px; font-weight:600;">
+          <span data-bind="visible: !isLoading()">Delete</span>
+          <span data-bind="visible: isLoading()">Deleting...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

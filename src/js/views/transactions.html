@@ -1,0 +1,136 @@
+<div class="oj-hybrid-padding">
+  <h1 style="color: #333; margin-bottom: 20px;">Transactions</h1>
+  <div style="margin-bottom: 30px;">
+    <p>View and manage stock buy/sell transactions.</p>
+    <div style="display:flex; gap: 15px; margin-bottom: 30px;">
+      <button data-bind="click: addTransaction"
+        style="background: linear-gradient(135deg, #28a745, #20c997); color:white; border:none; padding:12px 24px; border-radius:8px;">
+        ➕ Add Transaction
+      </button>
+      <button data-bind="click: listTransactions"
+        style="background: linear-gradient(135deg, #007bff, #0056b3); color:white; border:none; padding:12px 24px; border-radius:8px;">
+        📋 List Transactions
+      </button>
+    </div>
+  </div>
+
+  <!-- Transaction Table -->
+  <div data-bind="visible: transactionList().length > 0"
+    style="background:white; border-radius:12px; box-shadow:0 4px 6px rgba(0,0,0,0.1); overflow:hidden; border:1px solid #e9ecef;">
+    <div style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px;">
+      <h2 style="margin:0">🧾 Transaction List</h2>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <thead>
+          <tr style="background: linear-gradient(135deg, #495057, #6c757d); color:white; font-size:16px;">
+            <th style="padding: 16px 18px;">ID</th>
+            <th style="padding: 16px 18px;">Customer</th>
+            <th style="padding: 16px 18px;">Stock</th>
+            <th style="padding: 16px 18px;">Txn Price</th>
+            <th style="padding: 16px 18px;">Type</th>
+            <th style="padding: 16px 18px;">Qty</th>
+            <th style="padding: 16px 18px;">Date</th>
+            <th style="padding: 16px 18px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody data-bind="foreach: transactionList">
+          <tr data-bind="css: { 'odd-row': $index()%2==1 }">
+            <td data-bind="text: id" style="padding:14px 16px;"></td>
+            <td data-bind="text: customer" style="padding:14px 16px;"></td>
+            <td data-bind="text: stock" style="padding:14px 16px;"></td>
+            <td data-bind="text: price" style="padding:14px 16px;"></td>
+            <td data-bind="text: type" style="padding:14px 16px;"></td>
+            <td data-bind="text: qty" style="padding:14px 16px;"></td>
+            <td data-bind="text: date" style="padding:14px 16px;"></td>
+            <td style="padding:14px 16px; text-align:center;">
+              <button data-bind="click: $parent.updateTransaction"
+                style="background: linear-gradient(135deg, #ffc107, #ffb300); color:#333; border:none; padding:7px 11px; border-radius:6px; font-size:14px; cursor:pointer;">✏️</button>
+              <button data-bind="click: $parent.deleteTransaction"
+                style="background: linear-gradient(135deg, #dc3545, #c82333); color:white; border:none; padding:7px 11px; border-radius:6px; font-size:14px; cursor:pointer;">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <style>
+        .odd-row { background: #f8f9fa; }
+      </style>
+    </div>
+  </div>
+  <div data-bind="visible: transactionList().length === 0 && !isLoading() && !errorMessage()" 
+       style="padding: 40px; text-align: center; color: #6c757d;">
+    <div style="font-size: 48px; margin-bottom: 16px;">🧾</div>
+    <h3>No transactions found</h3>
+    <p>Click "List Transactions" to load transaction data</p>
+  </div>
+
+  <!-- Add Transaction Modal -->
+  <div data-bind="visible: showAddModal"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:500px; width:90%;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:18px;">
+        <h3 style="margin:0;">➕ Add Transaction</h3>
+        <button data-bind="click: closeAddTxnModal" style="background:none; border:none; font-size:24px; cursor:pointer;">✕</button>
+      </div>
+      <form data-bind="submit: submitAddTransaction">
+        <input data-bind="value: addForm.customerId" type="text" required placeholder="Customer ID *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <input data-bind="value: addForm.stockId" type="text" required placeholder="Stock ID *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <input data-bind="value: addForm.txnPrice" type="number" required placeholder="Price *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <select data-bind="value: addForm.txnType" style="width:100%; padding:10px; margin-bottom:10px;">
+          <option value="BUY">BUY</option>
+          <option value="SELL">SELL</option>
+        </select>
+        <input data-bind="value: addForm.qty" type="number" required placeholder="Quantity *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <input data-bind="value: addForm.txnDate" type="date" required placeholder="Date *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <div style="text-align:right;">
+          <button type="button" data-bind="click: closeAddTxnModal" style="background:grey; color:white; border:none; border-radius:6px; padding:8px 20px;">Cancel</button>
+          <button type="submit" style="background: #28a745; color:white; border:none; border-radius:6px; padding:8px 20px;">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Update Transaction Modal -->
+  <div data-bind="visible: showUpdateModal"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:500px; width:90%;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:18px;">
+        <h3 style="margin:0;">✏️ Update Transaction</h3>
+        <button data-bind="click: cancelEdit" style="background:none; border:none; font-size:24px; cursor:pointer;">✕</button>
+      </div>
+      <form data-bind="submit: function(){ saveTransactionUpdate(); return false; }">
+        <input data-bind="value: editForm.customerId" type="text" required placeholder="Customer ID *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <input data-bind="value: editForm.stockId" type="text" required placeholder="Stock ID *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <input data-bind="value: editForm.txnPrice" type="number" required placeholder="Price *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <select data-bind="value: editForm.txnType" style="width:100%; padding:10px; margin-bottom:10px;">
+          <option value="BUY">BUY</option>
+          <option value="SELL">SELL</option>
+        </select>
+        <input data-bind="value: editForm.qty" type="number" required placeholder="Quantity *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <input data-bind="value: editForm.txnDate" type="date" required placeholder="Date *" style="width:100%; padding:10px; margin-bottom:10px;">
+        <div style="text-align:right;">
+          <button type="button" data-bind="click: cancelEdit" style="background:grey; color:white; border:none; border-radius:6px; padding:8px 20px;">Cancel</button>
+          <button type="submit" style="background: #28a745; color:white; border:none; border-radius:6px; padding:8px 20px;">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Delete Confirmation Modal -->
+  <div data-bind="visible: showDeleteConfirm"
+       style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
+    <div style="background:white; border-radius:12px; padding:30px; max-width:400px; width:90%; text-align:center;">
+      <div style="font-size: 48px; margin-bottom: 20px;">🗑️</div>
+      <h2 style="color:#dc3545;">Delete Transaction</h2>
+      <p>
+        Are you sure you want to delete this transaction?
+        <br><span style="color:#dc3545; font-weight:600;">This action cannot be undone.</span>
+      </p>
+      <div style="display:flex; justify-content:center; gap:15px;">
+        <button data-bind="click: cancelDelete"
+          style="background:grey; color:white; border:none; border-radius:6px; padding:10px 20px;">Cancel</button>
+        <button data-bind="click: confirmDeleteTransaction"
+          style="background: #dc3545; color:white; border:none; border-radius:6px; padding:10px 20px;">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
