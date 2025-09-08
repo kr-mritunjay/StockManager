@@ -10,6 +10,23 @@ function (accUtils, ko, ArrayDataProvider, $) {
   function StockViewModel() {
     var self = this;
 
+    // Detect user role from localStorage
+    self.userRoleId = ko.observable(0);
+    self.setUserRoleId = function () {
+      var userRole;
+      try {
+        userRole = JSON.parse(localStorage.getItem("userRole"));
+        if (userRole && typeof userRole.id !== "undefined" && !isNaN(userRole.id)) {
+          self.userRoleId(Number(userRole.id));
+        } else {
+          self.userRoleId(0);
+        }
+      } catch (e) {
+        self.userRoleId(0);
+      }
+    };
+    self.setUserRoleId();
+
     self.stockList = ko.observableArray([]);
     self.stockDataProvider = new ArrayDataProvider(self.stockList, { keyAttributes: 'id' });
     self.isLoading = ko.observable(false);
@@ -32,12 +49,17 @@ function (accUtils, ko, ArrayDataProvider, $) {
         }
       ];
     });
-
     self.chartGroups = ko.computed(function() {
       return self.stockList().map(function(stock){
         return stock.name;
       });
     });
+
+    // Buy Stock action
+    self.buyStock = function(stock) {
+      alert("You chose to buy stock: " + stock.name + " (ID: " + stock.id + ")");
+      // Implement your purchase logic here
+    };
 
     // Add Modal
     self.showAddModal = ko.observable(false);
@@ -50,7 +72,6 @@ function (accUtils, ko, ArrayDataProvider, $) {
       listedDate: ko.observable(''),
       listedExchange: ko.observable('')
     };
-
     // Update Modal
     self.showUpdateModal = ko.observable(false);
     self.editForm = {
@@ -62,7 +83,6 @@ function (accUtils, ko, ArrayDataProvider, $) {
       listedDate: ko.observable(''),
       listedExchange: ko.observable('')
     };
-
     // Delete Modal
     self.showDeleteConfirm = ko.observable(false);
     self.deletingStock = ko.observable(null);
@@ -262,6 +282,7 @@ function (accUtils, ko, ArrayDataProvider, $) {
     };
 
     self.clearError = function () { self.errorMessage(''); };
+
     this.connected = () => {
       accUtils.announce('Stocks page loaded.', 'assertive');
       document.title = "Stocks";

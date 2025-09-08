@@ -5,10 +5,13 @@
       Page to manage Stocks information
     </p>
     <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px;">
+      <!-- Show Add Stock button only to Admins -->
+      <!-- ko if: userRoleId() === 0 -->
       <button data-bind="click: addStock"
         style="background: linear-gradient(135deg, #28a745, #20c997); color:white; border:none; padding:12px 24px; border-radius:8px; font-size:14px;">
         ➕ Add Stock
       </button>
+      <!-- /ko -->
       <button data-bind="click: listStocks"
         style="background: linear-gradient(135deg, #007bff, #0056b3); color:white; border:none; padding:12px 24px; border-radius:8px; font-size:14px;">
         📋 List Stocks
@@ -16,31 +19,7 @@
     </div>
   </div>
 
-  <!-- Chart -->
-  <!-- <div data-bind="visible: stockList().length > 0" style="margin-bottom:32px;">
-    <div style="background:white; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.08); padding:18px 12px; max-width:950px;">
-      <h2 style="margin:0 0 10px 0; color:#495057; font-size:18px;">
-        📈 Stock Price vs. Listing Price
-      </h2>
-      <!-- <oj-chart type="bar"
-        orientation="vertical"
-        stack="off"
-        data="[[chartSeries]]"
-        groups="[[chartGroups]]"
-        animation-on-display="auto"
-        animation-on-data-change="auto"
-        style="width:90vw;max-width:900px;height:330px;">
-        <oj-chart-title text="Market Price vs. Listed Price by Stock"></oj-chart-title>
-        <oj-chart-x-axis>
-          <oj-chart-axis-title text="Stocks"></oj-chart-axis-title>
-        </oj-chart-x-axis>
-        <oj-chart-y-axis>
-          <oj-chart-axis-title text="Price"></oj-chart-axis-title>
-        </oj-chart-y-axis>
-      </oj-chart> -->
-    <!-- </div>
-  </div> -->
-
+  <!-- Error message -->
   <div data-bind="visible: errorMessage().length > 0"
        style="background: #f8d7da; color:#721c24; padding:12px 20px; border-radius:6px; margin-bottom:20px;">
     <span data-bind="text: errorMessage"></span>
@@ -49,13 +28,15 @@
       ✕
     </button>
   </div>
+
+  <!-- Loading indicator -->
   <div data-bind="visible: isLoading"
        style="text-align:center; padding: 20px; color: #6c757d;">
     <div style="font-size:24px; margin-bottom:10px;">⏳</div>
     <p>Loading stocks...</p>
   </div>
 
-  <!-- Table -->
+  <!-- Stock Table -->
   <div data-bind="visible: stockList().length > 0"
     style="background:white; border-radius:12px; box-shadow:0 4px 6px rgba(0,0,0,0.1); overflow:hidden; border:1px solid #e9ecef;">
     <div style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px;">
@@ -85,20 +66,32 @@
             <td data-bind="text: listedDate" style="padding:15px 20px;"></td>
             <td data-bind="text: listedExchange" style="padding:15px 20px;"></td>
             <td style="padding:15px 20px; text-align:center;">
-              <button data-bind="click: $parent.updateStock"
-                style="background: linear-gradient(135deg, #ffc107, #ffb300); color:#333; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
-                ✏️
-              </button>
-              <button data-bind="click: $parent.deleteStock"
-                style="background: linear-gradient(135deg, #dc3545, #c82333); color:white; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
-                🗑️
-              </button>
+              <!-- Only Admin (id==0) can update/delete -->
+              <!-- ko if: $parent.userRoleId() === 0 -->
+                <button data-bind="click: $parent.updateStock"
+                  style="background: linear-gradient(135deg, #ffc107, #ffb300); color:#333; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
+                  ✏️
+                </button>
+                <button data-bind="click: $parent.deleteStock"
+                  style="background: linear-gradient(135deg, #dc3545, #c82333); color:white; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
+                  🗑️
+                </button>
+              <!-- /ko -->
+              <!-- Customers (id>0) can Buy only -->
+              <!-- ko if: $parent.userRoleId() > 0 -->
+                <button data-bind="click: function(){ $parent.buyStock($data); }"
+                  style="background: linear-gradient(135deg, #17a2b8, #138496); color:white; border:none; padding:8px 12px; border-radius:6px; font-size:14px; cursor:pointer;">
+                  🛒 Buy
+                </button>
+              <!-- /ko -->
             </td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
+
+  <!-- Empty state -->
   <div data-bind="visible: stockList().length === 0 && !isLoading() && !errorMessage()" 
        style="padding: 40px; text-align: center; color: #6c757d;">
     <div style="font-size: 48px; margin-bottom: 16px;">📈</div>
@@ -139,6 +132,7 @@
       </form>
     </div>
   </div>
+
   <!-- Update Stock Modal -->
   <div data-bind="visible: showUpdateModal"
        style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">
@@ -174,6 +168,7 @@
       </form>
     </div>
   </div>
+
   <!-- Delete Confirmation Modal -->
   <div data-bind="visible: showDeleteConfirm"
        style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:flex; justify-content:center; align-items:center;">

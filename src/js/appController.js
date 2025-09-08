@@ -30,7 +30,6 @@ define([
   function ControllerViewModel() {
     var self = this;
     self.KnockoutTemplateUtils = KnockoutTemplateUtils;
-
     // Accessibility announcements
     self.manner = ko.observable("polite");
     self.message = ko.observable();
@@ -75,7 +74,6 @@ define([
     var router = new CoreRouter(adminNavData, { urlAdapter: new UrlParamAdapter() });
     self.router = router;
     router.sync();
-
     self.moduleAdapter = new ModuleRouterAdapter(router, {
       animationCallback: function () {
         return "fade";
@@ -90,7 +88,6 @@ define([
     self.navDataProvider = ko.observable(
       new ArrayDataProvider(adminNavData.slice(1), { keyAttributes: "path" })
     );
-
     self.updateNavForRole = function (role) {
       var newNavData = role === "Admin" ? adminNavData : customerNavData;
       self.navDataProvider(
@@ -111,11 +108,28 @@ define([
       }
     });
 
-    // Handle oj-select-single change event
+    // Handle oj-select-single change event and required localStorage logic
     self.onRoleChanged = function (event) {
       var selectedRole = event.detail.value;
       if (selectedRole) {
-        self.selectedRole(selectedRole);
+        // Logic for storing in localStorage
+        if (selectedRole === "Admin") {
+          localStorage.setItem("userRole", JSON.stringify({ role: "Admin", id: 0 }));
+          self.selectedRole("Admin"); // Ensure observable stays in sync
+          // location.reload();
+
+        } else if (selectedRole === "Customer") {
+          var customerId = window.prompt("Please enter your customer ID:");
+          if (customerId !== null && customerId.trim() !== "") {
+            localStorage.setItem("userRole", JSON.stringify({ role: "Customer", id: customerId }));
+            // location.reload();
+            self.selectedRole("Customer");
+
+          } else {
+            // Cancel or blank input will revert selection back to "Admin"
+            self.selectedRole("Admin");
+          }
+        }
       }
     };
 
